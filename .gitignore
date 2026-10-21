@@ -38,6 +38,7 @@ backend/dist/
 # Prisma
 
 backend/generated/
+backend/src/generated
 
 # IDEs and editors
 
