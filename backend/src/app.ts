@@ -18,9 +18,11 @@ app.use(express.static("public"));
 
 // import the routes
 import healthRouter from "./routers/healthCheck.routes.js";
+import authRouter from "./routers/auth.routes.js";
 
 // declaring routes
 app.use("/api/v1/healthcheck", healthRouter);
+app.use("/api/v1/user", authRouter);
 
 app.use(errorHandler);
 
