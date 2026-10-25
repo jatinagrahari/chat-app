@@ -133,9 +133,94 @@ const loginUser = asyncHandler(async (req: Request, res: Response) => {
     .status(200)
     .cookie("accessToken", accessToken, options)
     .cookie("refreshToken", refreshToken, options)
-    .json(new ApiResponse(200, { safeUser }, `User Logged in Successfully`));
+    .json(new ApiResponse(200, safeUser, `User Logged in Successfully`));
 });
 
-const logoutUser = asyncHandler(async (req: Request, res: Response) => {});
+const logoutUser = asyncHandler(async (req: Request, res: Response) => {
+  const refreshToken = req.cookies.refreshToken || req.body.refreshToken;
+  const options = {
+    httpOnly: true,
+    // secure: true, // use when the code in production
+    secure: false,
+  };
+  if (!refreshToken) {
+    return res
+      .status(200)
+      .clearCookie("accessToken", options)
+      .clearCookie("refreshToken", options)
+      .json(new ApiResponse(200, {}, `Logged out successfully`));
+  }
+  const hashedToken = crypto
+    .createHash("sha256")
+    .update(refreshToken)
+    .digest("hex");
 
-export { registerUser, loginUser };
+  await prisma.refreshToken.deleteMany({ where: { tokenHash: hashedToken } });
+
+  return res
+    .status(200)
+    .clearCookie("accessToken", options)
+    .clearCookie("refreshToken", options)
+    .json(new ApiResponse(200, {}, `Logged out successfully`));
+});
+
+const refreshAccessToken = asyncHandler(async (req: Request, res: Response) => {
+  const incomingRefreshToken =
+    req.cookies.refreshToken || req.body.refreshToken;
+
+  const options = {
+    httpOnly: true,
+    // secure: true, // use when the code in production
+    secure: false,
+  };
+
+  if (!incomingRefreshToken) {
+    return res
+      .status(401)
+      .clearCookie("accessToken", options)
+      .clearCookie("refreshToken", options)
+      .json(new ApiResponse(401, {}, `refresh token missing Please Login`));
+  }
+
+  const refreshTokenKey = process.env.REFRESH_TOKEN_SECRET;
+
+  if (!refreshTokenKey) {
+    throw new ApiError(500, "Internal Server Error");
+  }
+  try {
+    jwt.verify(incomingRefreshToken, refreshTokenKey) as {
+      userId: string;
+    };
+  } catch (error) {
+    throw new ApiError(401, `Invalid or Expired Token`);
+  }
+
+  const hashedToken = crypto
+    .createHash("sha256")
+    .update(incomingRefreshToken)
+    .digest("hex");
+
+  const storedToken = await prisma.refreshToken.findUnique({
+    where: { tokenHash: hashedToken },
+  });
+
+  if (!storedToken) {
+    throw new ApiError(401, `unauthorized access`);
+  }
+
+  const refreshedToken = await generateToken(storedToken.userId);
+
+  await prisma.refreshToken.delete({
+    where: { id: storedToken?.id },
+  });
+
+  const { refreshToken, accessToken } = refreshedToken;
+
+  return res
+    .status(200)
+    .cookie("accessToken", options)
+    .cookie("refreshToken", options)
+    .json(new ApiResponse(200, {}, `Access Token is refreshed`));
+});
+
+export { registerUser, loginUser, logoutUser, refreshAccessToken };

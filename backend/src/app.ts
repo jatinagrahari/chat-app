@@ -22,7 +22,7 @@ import authRouter from "./routers/auth.routes.js";
 
 // declaring routes
 app.use("/api/v1/healthcheck", healthRouter);
-app.use("/api/v1/user", authRouter);
+app.use("/api/v1/auth", authRouter);
 
 app.use(errorHandler);
 
