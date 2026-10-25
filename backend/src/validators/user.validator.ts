@@ -22,3 +22,12 @@ export const registerUserSchema = z.object({
     .min(8, "Password must be at least 8 characters")
     .max(64, "Password must be at most 64 characters"),
 });
+
+export const loginUserSchema = z.object({
+  identifier: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(1, "Username or email is required"),
+  password: z.string().min(1, "Password is required"),
+});

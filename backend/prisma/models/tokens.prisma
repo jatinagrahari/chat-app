@@ -1,9 +1,10 @@
 model RefreshToken {
-    id string @id @default(uuid())
-    userId string
-    user User @relation(fields: [userId] references:[id])
-    tokenHash string @unique
-    expiresAt DateTime 
-    createdAt DateTime @default(now())
-    @@index([userId])
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }

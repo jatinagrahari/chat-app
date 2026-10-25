@@ -5,10 +5,54 @@ import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { prisma } from "../db/index.js";
 import bcrypt from "bcrypt";
-import { registerUserSchema } from "../validators/user.validator.js";
+import {
+  registerUserSchema,
+  loginUserSchema,
+} from "../validators/user.validator.js";
 import { Prisma } from "../generated/prisma/client.js";
+import jwt from "jsonwebtoken";
+import crypto from "crypto";
 
-const generateToken = () => {};
+const generateToken = async (userId: string) => {
+  try {
+    const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
+    const refreshTokenSecret = process.env.REFRESH_TOKEN_SECRET;
+
+    let accessToken: string = "";
+    let refreshToken: string = "";
+
+    if (!(accessTokenSecret && refreshTokenSecret)) {
+      throw new ApiError(500, `Internal Server Error`);
+    }
+
+    accessToken = jwt.sign({ userId }, accessTokenSecret, {
+      expiresIn: "15m",
+    });
+
+    refreshToken = jwt.sign({ userId }, refreshTokenSecret, {
+      expiresIn: "7d",
+    });
+
+    const tokenHash = crypto
+      .createHash("sha256")
+      .update(refreshToken)
+      .digest("hex");
+
+    const expiryDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await prisma.refreshToken.create({
+      data: {
+        userId,
+        tokenHash,
+        expiresAt: expiryDate,
+      },
+    });
+
+    return { refreshToken, accessToken };
+  } catch (error) {
+    throw new ApiError(500, `failed to generate tokens`);
+  }
+};
 
 const registerUser = asyncHandler(async (req: Request, res: Response) => {
   const result = registerUserSchema.safeParse(req.body);
@@ -17,10 +61,6 @@ const registerUser = asyncHandler(async (req: Request, res: Response) => {
   }
 
   const { userName, email, fullName, password } = result.data;
-
-  if ([userName, fullName, email, password].some((field) => !field?.trim())) {
-    throw new ApiError(400, "All fields are required");
-  }
 
   const existingUser = await prisma.user.findFirst({
     where: { OR: [{ userName }, { email }] },
@@ -56,4 +96,46 @@ const registerUser = asyncHandler(async (req: Request, res: Response) => {
   }
 });
 
-export { registerUser };
+const loginUser = asyncHandler(async (req: Request, res: Response) => {
+  const result = loginUserSchema.safeParse(req.body);
+  if (!result.success) {
+    throw new ApiError(400, result.error.issues[0]?.message || "Invalid Input");
+  }
+
+  const { identifier, password } = result.data;
+
+  const existingUser = await prisma.user.findFirst({
+    where: { OR: [{ userName: identifier }, { email: identifier }] },
+  });
+
+  if (!existingUser) {
+    throw new ApiError(401, `Invalid Credentials`);
+  }
+
+  const isPasswordValid = await bcrypt.compare(password, existingUser.password);
+
+  if (!isPasswordValid) {
+    throw new ApiError(401, `Invalid Credentials`);
+  }
+
+  const tokens = await generateToken(existingUser.id);
+
+  const { refreshToken, accessToken } = tokens;
+
+  const options = {
+    httpOnly: true,
+    // secure: true, // use when the code in production
+    secure: false,
+  };
+  const { password: _, ...safeUser } = existingUser;
+
+  return res
+    .status(200)
+    .cookie("accessToken", accessToken, options)
+    .cookie("refreshToken", refreshToken, options)
+    .json(new ApiResponse(200, { safeUser }, `User Logged in Successfully`));
+});
+
+const logoutUser = asyncHandler(async (req: Request, res: Response) => {});
+
+export { registerUser, loginUser };
