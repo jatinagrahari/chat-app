@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { socket } from "./lib/socket";
-import "./App.css";
 
 function App() {
   useEffect(() => {
