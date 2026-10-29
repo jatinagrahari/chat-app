@@ -2,12 +2,60 @@ import "dotenv/config";
 import app from "./app.js";
 import { Server } from "socket.io";
 import { createServer } from "node:http";
-import { connectDB } from "./db/index.js";
+import { connectDB, prisma } from "./db/index.js";
+import * as cookie from "cookie";
+import jwt from "jsonwebtoken";
+import { omit } from "zod/mini";
+// import { parse } from "cookie";
 
 const PORT = process.env.PORT || 5000;
 
 // http server using express
 const httpServer = createServer(app);
+
+const io = new Server(httpServer, {
+  cors: { origin: process.env.CORS_ORIGIN, credentials: true },
+});
+
+io.use(async (socket, next) => {
+  const cookies = socket.handshake.headers.cookie;
+  const parseCookies = cookie.parseCookie(cookies || "");
+  const token = parseCookies.accessToken;
+
+  if (!token) {
+    return next(new Error(`Unauthorized`));
+  }
+
+  const accessSecret = process.env.ACCESS_TOKEN_SECRET;
+
+  if (!accessSecret) {
+    return next(new Error(`Server Cofig Error`));
+  }
+
+  try {
+    const decodedToken = jwt.verify(token, accessSecret) as { userId: string };
+
+    const user = await prisma.user.findUnique({
+      where: { id: decodedToken.userId },
+      omit: { password: true },
+    });
+
+    if (!user) {
+      return next(new Error(`User not found`));
+    }
+
+    socket.data.user = user;
+    next();
+  } catch (error) {
+    return next(new Error(`Invalid Token`));
+  }
+
+  next();
+});
+
+io.on("connection", (socket) =>
+  console.log(`User Connected: ${socket.id}`, socket.data.user.userName),
+);
 
 const startServer = async () => {
   try {
