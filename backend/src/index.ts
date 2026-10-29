@@ -45,17 +45,17 @@ io.use(async (socket, next) => {
     }
 
     socket.data.user = user;
-    next();
+    return next();
   } catch (error) {
     return next(new Error(`Invalid Token`));
   }
-
-  next();
 });
 
-io.on("connection", (socket) =>
-  console.log(`User Connected: ${socket.id}`, socket.data.user.userName),
-);
+io.on("connection", (socket) => {
+  console.log(`User Connected: ${socket.id}`, socket.data.user.userName);
+  socket.join(socket.data.user.id);
+  socket.on("sendMessage", (data) => console.log(data));
+});
 
 const startServer = async () => {
   try {
