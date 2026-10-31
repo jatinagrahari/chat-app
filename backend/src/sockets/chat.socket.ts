@@ -29,6 +29,7 @@ export const registeredChatHandlers = (io: Server) => {
             },
           });
         }
+
         const message = await prisma.message.create({
           data: {
             content: data.content,
