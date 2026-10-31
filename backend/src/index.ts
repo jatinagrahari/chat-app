@@ -19,22 +19,23 @@ const io = new Server(httpServer, {
 
 io.use(async (socket, next) => {
   const cookies = socket.handshake.headers.cookie;
-  const parseCookies = cookie.parseCookie(cookies || "");
-  const token = parseCookies.accessToken;
+  const parsedCookies = cookie.parseCookie(cookies || "");
+  const fetchedToken = parsedCookies.accessToken;
+  const accessTokenKey = process.env.ACCESS_TOKEN_SECRET;
 
-  if (!token) {
-    return next(new Error(`Unauthorized`));
+  if (!fetchedToken) {
+    return next(new Error(`Invalid Token`));
   }
 
-  const accessSecret = process.env.ACCESS_TOKEN_SECRET;
-
-  if (!accessSecret) {
-    return next(new Error(`Server Cofig Error`));
+  if (!accessTokenKey) {
+    return next(new Error(`Internal Server Error`));
   }
+
+  const decodedToken = jwt.verify(fetchedToken, accessTokenKey) as {
+    userId: string;
+  };
 
   try {
-    const decodedToken = jwt.verify(token, accessSecret) as { userId: string };
-
     const user = await prisma.user.findUnique({
       where: { id: decodedToken.userId },
       omit: { password: true },
@@ -54,7 +55,17 @@ io.use(async (socket, next) => {
 io.on("connection", (socket) => {
   console.log(`User Connected: ${socket.id}`, socket.data.user.userName);
   socket.join(socket.data.user.id);
-  socket.on("sendMessage", (data) => console.log(data));
+  socket.on("send-message", (data) => {
+    console.log(data);
+    const sender = socket.data.user;
+
+    io.to(data.receiverId).emit("receive-message", {
+      senderId: sender.id,
+      senderName: sender.userName,
+      content: data.content,
+      sentAt: new Date(),
+    });
+  });
 });
 
 const startServer = async () => {

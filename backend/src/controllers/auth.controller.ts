@@ -26,7 +26,7 @@ const generateToken = async (userId: string) => {
     }
 
     accessToken = jwt.sign({ userId }, accessTokenSecret, {
-      expiresIn: "15m",
+      expiresIn: "1d",
     });
 
     refreshToken = jwt.sign({ userId }, refreshTokenSecret, {
