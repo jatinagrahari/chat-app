@@ -3,7 +3,6 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { prisma } from "../db/index.js";
-import jwt from "jsonwebtoken";
 
 const searchUsers = asyncHandler(async (req: Request, res: Response) => {
   const query = req.query.query;
@@ -33,7 +32,7 @@ const searchUsers = asyncHandler(async (req: Request, res: Response) => {
   });
 
   if (users.length === 0) {
-    return res.status(200).json(new ApiResponse(200, {}, `No Users found`));
+    return res.status(200).json(new ApiResponse(200, users, `No Users found`));
   }
 
   return res
