@@ -3,10 +3,10 @@ import { prisma } from "../db/index.js";
 
 export const registeredChatHandlers = (io: Server) => {
   io.on("connection", (socket) => {
-    console.log(`User Connected: ${socket.id}`, socket.data.user.userName);
+    // console.log(`User Connected: ${socket.id}`, socket.data.user.userName);
     socket.join(socket.data.user.id);
     socket.on("send-message", async (data) => {
-      console.log(data);
+      // console.log(data);
       const sender = socket.data.user;
 
       // for one on one chat
