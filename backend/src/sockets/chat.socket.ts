@@ -38,7 +38,15 @@ export const registeredChatHandlers = (io: Server) => {
           },
         });
 
+        await prisma.chat.update({
+          where: { id: existingChat.id },
+          data: {
+            updatedAt: new Date(),
+          },
+        });
+
         io.to(data.receiverId).emit("receive-message", message);
+        io.to(sender.id).emit("receive-message", message);
       } catch (error) {
         console.error(`send message  error : ${error}`);
         socket.emit("message-error", { message: "message not sent" });
