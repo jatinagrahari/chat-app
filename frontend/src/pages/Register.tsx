@@ -1,5 +1,5 @@
 import { useState, type FC } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import type { RegisterPayload } from "../types/auth.types";
 import { useForm } from "react-hook-form";
 import { registerUser } from "../api/auth.api";
@@ -7,18 +7,22 @@ import axios from "axios";
 
 const Register: FC = () => {
   const [serverError, setServerError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<RegisterPayload>();
 
   const onSubmit = async (data: RegisterPayload) => {
     try {
       setServerError(null);
+      reset();
       const response = await registerUser(data);
       console.log(response.data);
+      navigate("/");
     } catch (error) {
       if (axios.isAxiosError(error)) {
         const response = error.response?.data?.message;
@@ -33,12 +37,12 @@ const Register: FC = () => {
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12">
       <div className="w-full max-w-md">
         {/* Logo + app name */}
-        <Link to="/" className="mb-8 flex items-center justify-center gap-2">
+        {/* <Link to="/" className="mb-8 flex items-center justify-center gap-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600 text-base font-bold text-white">
             C
           </div>
           <span className="text-2xl font-semibold text-gray-900">ChatApp</span>
-        </Link>
+        </Link> */}
 
         {/* Card */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
