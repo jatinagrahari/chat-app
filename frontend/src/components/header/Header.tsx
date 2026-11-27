@@ -39,12 +39,12 @@ const Header: FC<HeaderProps> = () => {
 
         {/* Right: login + mobile menu icon */}
         <div className="flex items-center gap-2">
-          <button
-            type="button"
+          <a
+            href="/login"
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
             Login
-          </button>
+          </a>
           <button
             type="button"
             aria-label="Open menu"
