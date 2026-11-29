@@ -222,4 +222,27 @@ const refreshAccessToken = asyncHandler(async (req: Request, res: Response) => {
     .json(new ApiResponse(200, {}, `Access Token is refreshed`));
 });
 
-export { registerUser, loginUser, logoutUser, refreshAccessToken };
+const getMe = asyncHandler(async (req: Request, res: Response) => {
+  const userId = req.user?.id;
+
+  if (!userId) {
+    throw new ApiError(401, `Unauthorized access`);
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    omit: {
+      password: true,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError(404, `User not found`);
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, user, `user fetched successfully`));
+});
+
+export { registerUser, loginUser, logoutUser, refreshAccessToken, getMe };
