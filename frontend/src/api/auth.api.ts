@@ -16,3 +16,9 @@ export const registerUser = async (data: RegisterPayload) => {
 export const logoutUser = async () => {
   await api.post(`/auth/logout`);
 };
+
+export const getCurrentUser = async () => {
+  const response = await api.get(`/auth/me`);
+
+  return response.data;
+};

@@ -1,12 +1,15 @@
 import { useState, type FC } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import type { LoginPayload } from "../types/auth.types";
 import { useForm } from "react-hook-form";
 import { logInUser } from "../api/auth.api";
 import axios from "axios";
+import { useAuth } from "../context/AuthContext";
 
 const Login: FC = () => {
   const [serverError, setServerError] = useState<string | null>(null);
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
   const {
     register,
@@ -18,7 +21,9 @@ const Login: FC = () => {
     try {
       setServerError(null);
       const response = await logInUser(data);
-      console.log(response.data);
+      login(response.data);
+      navigate("/");
+      // console.log(response.data);
     } catch (error) {
       if (axios.isAxiosError(error)) {
         const response = error.response?.data?.message;

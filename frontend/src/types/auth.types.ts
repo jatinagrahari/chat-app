@@ -11,13 +11,16 @@ export interface RegisterPayload {
 }
 
 export interface User {
+  id: string;
   userName: string;
   email: string;
   fullName: string;
+  avatar?: string | null;
 }
 
-export interface AuthContext {
+export interface AuthContextType {
   user: User | null;
   login: (userdata: User) => void;
   logout: () => void;
+  loading: boolean;
 }

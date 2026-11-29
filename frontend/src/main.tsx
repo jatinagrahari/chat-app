@@ -9,6 +9,7 @@ import Chat from "./pages/Chat.tsx";
 import Home from "./pages/Home.tsx";
 import Login from "./pages/Login.tsx";
 import Register from "./pages/Register.tsx";
+import { AuthProvider } from "./context/AuthContext.tsx";
 
 const router = createBrowserRouter([
   {
@@ -17,19 +18,17 @@ const router = createBrowserRouter([
     children: [
       { path: "/", element: <Home /> },
       { path: "/about", element: <About /> },
-
-      // Auth pages, no website Header/Footer
       { path: "/login", element: <Login /> },
       { path: "/register", element: <Register /> },
+      { path: "/chat", element: <Chat /> },
     ],
   },
-
-  // Full screen chat, no website Header/Footer
-  { path: "/chat", element: <Chat /> },
 ]);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   </StrictMode>,
 );
