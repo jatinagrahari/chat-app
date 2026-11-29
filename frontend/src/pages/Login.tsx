@@ -89,12 +89,12 @@ const Login: FC = () => {
                 >
                   Password
                 </label>
-                <a
+                {/* <a
                   href="#"
                   className="text-xs font-medium text-blue-600 hover:text-blue-700"
                 >
                   Forgot password?
-                </a>
+                </a> */}
               </div>
               <input
                 id="password"
