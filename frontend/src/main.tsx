@@ -5,7 +5,7 @@ import { RouterProvider } from "react-router/dom";
 import "./index.css";
 import WebsiteLayout from "./components/layout/WebsiteLayout.tsx";
 import { Home, About, Chat, Login, Register } from "./pages";
-import ProtectedRoutes from "./components/ProtectedRoutes.tsx";
+import { ProtectedRoutes, PublicRoutes } from "./components/routes/";
 import { AuthProvider } from "./context/AuthContext.tsx";
 
 const router = createBrowserRouter([
@@ -15,8 +15,22 @@ const router = createBrowserRouter([
     children: [
       { path: "/", element: <Home /> },
       { path: "/about", element: <About /> },
-      { path: "/login", element: <Login /> },
-      { path: "/register", element: <Register /> },
+      {
+        path: "/login",
+        element: (
+          <PublicRoutes>
+            <Login />
+          </PublicRoutes>
+        ),
+      },
+      {
+        path: "/register",
+        element: (
+          <PublicRoutes>
+            <Register />
+          </PublicRoutes>
+        ),
+      },
       {
         path: "/chat",
         element: (
