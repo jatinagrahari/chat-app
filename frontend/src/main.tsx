@@ -4,11 +4,8 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import "./index.css";
 import WebsiteLayout from "./components/layout/WebsiteLayout.tsx";
-import About from "./pages/About.tsx";
-import Chat from "./pages/Chat.tsx";
-import Home from "./pages/Home.tsx";
-import Login from "./pages/Login.tsx";
-import Register from "./pages/Register.tsx";
+import { Home, About, Chat, Login, Register } from "./pages";
+import ProtectedRoutes from "./components/ProtectedRoutes.tsx";
 import { AuthProvider } from "./context/AuthContext.tsx";
 
 const router = createBrowserRouter([
@@ -20,7 +17,14 @@ const router = createBrowserRouter([
       { path: "/about", element: <About /> },
       { path: "/login", element: <Login /> },
       { path: "/register", element: <Register /> },
-      { path: "/chat", element: <Chat /> },
+      {
+        path: "/chat",
+        element: (
+          <ProtectedRoutes>
+            <Chat />
+          </ProtectedRoutes>
+        ),
+      },
     ],
   },
 ]);

@@ -5,7 +5,7 @@ interface ChatProps {}
 
 const Chat: FC<ChatProps> = () => {
   return (
-    <div className="flex h-screen items-center justify-center bg-gray-50">
+    <div className="flex flex-1 items-center justify-center bg-gray-50">
       <p className="text-gray-600">Chat page placeholder.</p>
     </div>
   )
