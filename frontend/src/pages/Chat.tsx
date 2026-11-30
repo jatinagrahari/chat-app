@@ -6,6 +6,7 @@ import EmptyChat from "../components/chat/EmptyChat";
 import type { Chat, Message } from "../types/chat.types";
 import { getChatMessages, getMyChats } from "../api/chat.api";
 import { useAuth } from "../context/AuthContext";
+import { socket } from "../lib/socket";
 
 const Chat: FC = () => {
   const { user } = useAuth();
@@ -56,13 +57,24 @@ const Chat: FC = () => {
 
   useEffect(() => {
     const fetchMessages = async (id: string) => {
-      const messagesResponse = await getChatMessages(id);
-      setMessages(messagesResponse.data);
+      try {
+        if (!id) return;
+        const messagesResponse = await getChatMessages(id);
+        setMessages(messagesResponse.data);
+      } catch (error) {
+        console.error(error);
+      }
     };
     fetchMessages(selectedChatId);
   }, [selectedChatId]);
 
-  console.log(chats);
+  useEffect(() => {
+    socket.connect();
+
+    return () => {
+      socket.disconnect();
+    };
+  }, []);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-white">
