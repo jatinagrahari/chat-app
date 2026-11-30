@@ -4,7 +4,7 @@ import ChatTopBar from "../components/chat/ChatTopBar";
 import ChatWindow from "../components/chat/ChatWindow";
 import EmptyChat from "../components/chat/EmptyChat";
 import type { Chat, Message } from "../types/chat.types";
-import { getChatMessages, getMyChats } from "../api/chat.api";
+import { getChatMessages, getMyChats, getOrCreateChat } from "../api/chat.api";
 import { useAuth } from "../context/AuthContext";
 import { socket } from "../lib/socket";
 import { getSearchedUsers } from "../api/user.api";
@@ -22,23 +22,7 @@ const Chat: FC = () => {
 
   const otherUser = selectedChat?.participants.find((p) => p.id !== user.id);
 
-  // // Dummy data stand-ins: replace with API results later
-  // const searchResults = DUMMY_USERS.filter(
-  //   (u) =>
-  //     u.fullName.toLowerCase().includes(searchQuery.trim().toLowerCase()) ||
-  //     u.userName.toLowerCase().includes(searchQuery.trim().toLowerCase()),
-  // );
-  // const messages = DUMMY_MESSAGES.filter((m) => m.chatId === selectedChatId);
-
-  // const handleSelectUser = (user: User) => {
-  //   const existingChat = DUMMY_CHATS.find((c) =>
-  //     c.participants.some((p) => p.id === user.id),
-  //   );
-  //   if (existingChat) setSelectedChatId(existingChat.id);
-  //   setSearchQuery("");
-  // };
-
-  const handleSelectUser = (selectedUser: SearchdUser) => {
+  const handleSelectUser = async (selectedUser: SearchdUser) => {
     const existingChat = chats.find((chat) =>
       chat.participants.some((e) => e.id === selectedUser.id),
     );
@@ -46,6 +30,14 @@ const Chat: FC = () => {
     if (existingChat) setSelectedChatId(existingChat.id);
     setSearchQuery("");
     setSearchResults([]);
+
+    try {
+      const createdChat = await getOrCreateChat(selectedUser.id);
+      setChats((prev) => [createdChat.data, ...prev]);
+      setSelectedChatId(createdChat.data.id);
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   useEffect(() => {

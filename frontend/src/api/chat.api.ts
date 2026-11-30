@@ -13,3 +13,8 @@ export const getChatMessages = async (chatId: string) => {
   );
   return response.data;
 };
+
+export const getOrCreateChat = async (receiverId: string) => {
+  const response = await api.post<ApiResponse<Chat>>("/chats", { receiverId });
+  return response.data;
+};
