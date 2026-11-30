@@ -1,5 +1,6 @@
 import type { FC } from "react";
-import type { Chat, User } from "../../types/chat.types";
+import type { Chat } from "../../types/chat.types";
+import type { User } from "../../types/auth.types";
 import Avatar from "./Avatar";
 import ChatListItem from "./ChatListItem";
 import SearchBox from "./SearchBox";

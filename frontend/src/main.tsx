@@ -4,7 +4,7 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import "./index.css";
 import WebsiteLayout from "./components/layout/WebsiteLayout.tsx";
-import { Home, About, Chat, Login, Register } from "./pages";
+import { Home, About, ChatPage, Login, Register } from "./pages";
 import { ProtectedRoutes, PublicRoutes } from "./components/routes/";
 import { AuthProvider } from "./context/AuthContext.tsx";
 
@@ -39,7 +39,7 @@ const router = createBrowserRouter([
     path: "/chat",
     element: (
       <ProtectedRoutes>
-        <Chat />
+        <ChatPage />
       </ProtectedRoutes>
     ),
   },

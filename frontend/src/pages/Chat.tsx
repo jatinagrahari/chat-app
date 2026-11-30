@@ -12,7 +12,7 @@ import type { SearchdUser } from "../types/api.types";
 import { logoutUser } from "../api/auth.api";
 import { useNavigate } from "react-router";
 
-const Chat: FC = () => {
+const ChatPage: FC = () => {
   const { user } = useAuth();
   const [chats, setChats] = useState<Chat[]>([]);
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
@@ -24,7 +24,10 @@ const Chat: FC = () => {
 
   const selectedChat = chats.find((c) => c.id === selectedChatId);
 
-  const otherUser = selectedChat?.participants.find((p) => p.id !== user.id);
+  const otherUser = selectedChat?.participants.find((p) => {
+    if (!user) return;
+    return p.id !== user.id;
+  });
 
   const handleSelectUser = async (selectedUser: SearchdUser) => {
     const existingChat = chats.find((chat) =>
@@ -66,6 +69,9 @@ const Chat: FC = () => {
         console.error(error);
       }
     };
+
+    if (!selectedChatId) return;
+
     fetchMessages(selectedChatId);
   }, [selectedChatId]);
 
@@ -118,6 +124,8 @@ const Chat: FC = () => {
 
     if (!selectedChat) return;
 
+    if (!user) return;
+
     const receiver = selectedChat.participants.find((e) => e.id !== user.id);
 
     if (!receiver) return;
@@ -147,6 +155,8 @@ const Chat: FC = () => {
     navigate("/");
     logout();
   };
+
+  if (!user) return null;
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-white">
@@ -184,4 +194,4 @@ const Chat: FC = () => {
   );
 };
 
-export default Chat;
+export default ChatPage;
