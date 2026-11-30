@@ -87,6 +87,16 @@ const Chat: FC = () => {
         ),
       );
 
+      const chatExists = chats.some((chat) => chat.id === newMessage.chatId);
+
+      if (!chatExists) {
+        const fetchChats = async () => {
+          const response = await getMyChats();
+          setChats(response.data);
+        };
+        fetchChats();
+      }
+
       if (newMessage.chatId !== selectedChatId) return;
 
       setMessages((prev) => [...prev, newMessage]);
@@ -95,7 +105,7 @@ const Chat: FC = () => {
     return () => {
       socket.off("receive-message");
     };
-  }, [selectedChatId]);
+  }, [selectedChatId, chats]);
 
   const handleSendMessage = (content: string) => {
     if (!selectedChatId) return;
