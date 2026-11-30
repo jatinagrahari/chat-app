@@ -31,15 +31,17 @@ const router = createBrowserRouter([
           </PublicRoutes>
         ),
       },
-      {
-        path: "/chat",
-        element: (
-          <ProtectedRoutes>
-            <Chat />
-          </ProtectedRoutes>
-        ),
-      },
     ],
+  },
+
+  // Full screen chat, no website Header/Footer
+  {
+    path: "/chat",
+    element: (
+      <ProtectedRoutes>
+        <Chat />
+      </ProtectedRoutes>
+    ),
   },
 ]);
 
