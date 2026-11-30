@@ -9,6 +9,8 @@ import { useAuth } from "../context/AuthContext";
 import { socket } from "../lib/socket";
 import { getSearchedUsers } from "../api/user.api";
 import type { SearchdUser } from "../types/api.types";
+import { logoutUser } from "../api/auth.api";
+import { useNavigate } from "react-router";
 
 const Chat: FC = () => {
   const { user } = useAuth();
@@ -17,6 +19,8 @@ const Chat: FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [messages, setMessages] = useState<Message[]>([]);
+  const navigate = useNavigate();
+  const { logout } = useAuth();
 
   const selectedChat = chats.find((c) => c.id === selectedChatId);
 
@@ -138,9 +142,15 @@ const Chat: FC = () => {
     return () => clearTimeout(timeout);
   }, [searchQuery]);
 
+  const handleLogout = async () => {
+    await logoutUser();
+    navigate("/");
+    logout();
+  };
+
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-white">
-      <ChatTopBar userName={user.fullName} />
+      <ChatTopBar userName={user.fullName} onLogout={handleLogout} />
 
       <div className="flex min-h-0 flex-1">
         {/* Mobile: show the list OR the conversation. Desktop: both. */}
