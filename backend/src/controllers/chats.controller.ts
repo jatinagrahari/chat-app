@@ -86,4 +86,65 @@ const getChatMessages = asyncHandler(async (req: Request, res: Response) => {
     .json(new ApiResponse(200, messages, `messages fetched successfully`));
 });
 
-export { getMyChats, getChatMessages };
+const createOrGetChat = asyncHandler(async (req: Request, res: Response) => {
+  const { receiverId } = req.body;
+
+  if (!receiverId) {
+    throw new ApiError(400, `Invalid recieverId`);
+  }
+
+  if (receiverId === req.user?.id) {
+    throw new ApiError(400, `You cannot chat with yourself`);
+  }
+
+  const existingUser = await prisma.user.findUnique({
+    where: { id: receiverId },
+  });
+
+  if (!existingUser) {
+    throw new ApiError(404, `user not found`);
+  }
+
+  const chatInclude = {
+    participants: {
+      select: { id: true, userName: true, fullName: true, avatar: true },
+    },
+    messages: {
+      orderBy: { createdAt: "desc" as const },
+      take: 1,
+    },
+  };
+
+  const chat = await prisma.chat.findFirst({
+    where: {
+      AND: [
+        {
+          participants: { some: { id: req.user?.id } },
+        },
+        { participants: { some: { id: receiverId } } },
+      ],
+    },
+    include: chatInclude,
+  });
+
+  if (chat) {
+    return res
+      .status(200)
+      .json(new ApiResponse(200, chat, `chat fetched success`));
+  }
+
+  const newChat = await prisma.chat.create({
+    data: {
+      participants: {
+        connect: [{ id: req.user?.id }, { id: receiverId }],
+      },
+    },
+    include: chatInclude,
+  });
+
+  return res
+    .status(201)
+    .json(new ApiResponse(201, newChat, `chat created success`));
+});
+
+export { getMyChats, getChatMessages, createOrGetChat };

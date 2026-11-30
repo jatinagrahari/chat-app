@@ -7,6 +7,8 @@ import type { Chat, Message } from "../types/chat.types";
 import { getChatMessages, getMyChats } from "../api/chat.api";
 import { useAuth } from "../context/AuthContext";
 import { socket } from "../lib/socket";
+import { getSearchedUsers } from "../api/user.api";
+import type { SearchdUser } from "../types/api.types";
 
 const Chat: FC = () => {
   const { user } = useAuth();
@@ -17,10 +19,6 @@ const Chat: FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
 
   const selectedChat = chats.find((c) => c.id === selectedChatId);
-
-  // const otherUser = selectedChat?.participants.find(
-  //   (p) => p.id !== CURRENT_USER.id,
-  // );
 
   const otherUser = selectedChat?.participants.find((p) => p.id !== user.id);
 
@@ -40,9 +38,16 @@ const Chat: FC = () => {
   //   setSearchQuery("");
   // };
 
-  const handleSelectUser = () => {
-    // todo: open or create chat
+  const handleSelectUser = (selectedUser: SearchdUser) => {
+    const existingChat = chats.find((chat) =>
+      chat.participants.some((e) => e.id === selectedUser.id),
+    );
+
+    if (existingChat) setSelectedChatId(existingChat.id);
+    setSearchQuery("");
+    setSearchResults([]);
   };
+
   useEffect(() => {
     const getChats = async () => {
       try {
@@ -113,6 +118,23 @@ const Chat: FC = () => {
 
     socket.emit("send-message", { receiverId: receiver.id, content: content });
   };
+
+  useEffect(() => {
+    const searchUser = async () => {
+      if (searchQuery.trim() === "") return setSearchResults([]);
+
+      try {
+        const fetchedUser = await getSearchedUsers(searchQuery.trim());
+        setSearchResults(fetchedUser.data);
+      } catch (error) {
+        setSearchResults([]);
+        console.error(error);
+      }
+    };
+    const timeout = setTimeout(searchUser, 400);
+
+    return () => clearTimeout(timeout);
+  }, [searchQuery]);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-white">

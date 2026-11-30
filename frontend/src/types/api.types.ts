@@ -4,3 +4,10 @@ export interface ApiResponse<T> {
   message: string;
   data: T;
 }
+
+export interface SearchdUser {
+  id: string;
+  userName: string;
+  fullName: string;
+  avatar?: string | null;
+}
