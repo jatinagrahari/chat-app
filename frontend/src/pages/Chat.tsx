@@ -76,6 +76,30 @@ const Chat: FC = () => {
     };
   }, []);
 
+  useEffect(() => {
+    socket.on("receive-message", (newMessage: Message) => {
+      setChats((prev) =>
+        prev.map((chat) =>
+          chat.id === newMessage.chatId
+            ? {
+                ...chat,
+                messages: [newMessage],
+                updatedAt: newMessage.createdAt,
+              }
+            : chat,
+        ),
+      );
+
+      if (newMessage.chatId !== selectedChatId) return;
+
+      setMessages((prev) => [...prev, newMessage]);
+    });
+
+    return () => {
+      socket.off("receive-message");
+    };
+  }, [selectedChatId]);
+
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-white">
       <ChatTopBar userName={user.fullName} />
