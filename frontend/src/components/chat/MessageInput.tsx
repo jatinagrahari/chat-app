@@ -1,21 +1,32 @@
-import type { FC, FormEvent } from "react";
+import { useState, type FC, type SubmitEvent } from "react";
 
 interface MessageInputProps {
-  // Hook your send logic in here. Default just stops the page reload.
-  onSubmit?: (e: FormEvent<HTMLFormElement>) => void;
+  onSend: (content: string) => void;
 }
 
-const MessageInput: FC<MessageInputProps> = ({
-  onSubmit = (e) => e.preventDefault(),
-}) => {
+const MessageInput: FC<MessageInputProps> = ({ onSend }) => {
+  const [text, setText] = useState<string>("");
+
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const content = text.trim();
+    if (!content) return;
+
+    onSend(content);
+    setText("");
+  };
+
   return (
     <form
-      onSubmit={onSubmit}
+      onSubmit={handleSubmit}
       className="flex shrink-0 items-center gap-2 border-t border-gray-200 bg-white p-3"
     >
       <input
         type="text"
         name="message"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
         autoComplete="off"
         placeholder="Type a message..."
         aria-label="Message"

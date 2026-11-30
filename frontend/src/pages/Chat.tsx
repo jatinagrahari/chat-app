@@ -100,6 +100,20 @@ const Chat: FC = () => {
     };
   }, [selectedChatId]);
 
+  const handleSendMessage = (content: string) => {
+    if (!selectedChatId) return;
+
+    const selectedChat = chats.find((chat) => chat.id === selectedChatId);
+
+    if (!selectedChat) return;
+
+    const receiver = selectedChat.participants.find((e) => e.id !== user.id);
+
+    if (!receiver) return;
+
+    socket.emit("send-message", { receiverId: receiver.id, content: content });
+  };
+
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-white">
       <ChatTopBar userName={user.fullName} />
@@ -126,6 +140,7 @@ const Chat: FC = () => {
             messages={messages}
             currentUserId={user.id}
             onBack={() => setSelectedChatId(null)}
+            onSendMessage={handleSendMessage}
           />
         ) : (
           <EmptyChat className="hidden md:flex" />

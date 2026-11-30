@@ -1,5 +1,6 @@
 import type { FC } from "react";
-import type { Message, User } from "../../types/chat.types";
+import type { Message } from "../../types/chat.types";
+import type { User } from "../../types/auth.types";
 import Avatar from "./Avatar";
 import MessageBubble from "./MessageBubble";
 import MessageInput from "./MessageInput";
@@ -10,6 +11,7 @@ interface ChatWindowProps {
   currentUserId: string;
   onBack: () => void;
   className?: string;
+  onSendMessage: (content: string) => void;
 }
 
 const ChatWindow: FC<ChatWindowProps> = ({
@@ -18,6 +20,7 @@ const ChatWindow: FC<ChatWindowProps> = ({
   currentUserId,
   onBack,
   className = "",
+  onSendMessage,
 }) => {
   return (
     <section className={`flex min-h-0 flex-1 flex-col bg-gray-50 ${className}`}>
@@ -38,7 +41,11 @@ const ChatWindow: FC<ChatWindowProps> = ({
             strokeWidth={2}
             viewBox="0 0 24 24"
           >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 18l-6-6 6-6" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M15 18l-6-6 6-6"
+            />
           </svg>
         </button>
 
@@ -71,7 +78,7 @@ const ChatWindow: FC<ChatWindowProps> = ({
         )}
       </div>
 
-      <MessageInput />
+      <MessageInput onSend={onSendMessage} />
     </section>
   );
 };
