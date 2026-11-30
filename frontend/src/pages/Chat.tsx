@@ -3,18 +3,25 @@ import ChatSidebar from "../components/chat/ChatSidebar";
 import ChatTopBar from "../components/chat/ChatTopBar";
 import ChatWindow from "../components/chat/ChatWindow";
 import EmptyChat from "../components/chat/EmptyChat";
-import type { User } from "../types/chat.types";
+import type { Chat, Message } from "../types/chat.types";
 import { getChatMessages, getMyChats } from "../api/chat.api";
+import { useAuth } from "../context/AuthContext";
 
 const Chat: FC = () => {
-  // UI state only
-  // const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
-  // const [searchQuery, setSearchQuery] = useState("");
+  const { user } = useAuth();
+  const [chats, setChats] = useState<Chat[]>([]);
+  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  const [messages, setMessages] = useState<Message[]>([]);
 
-  // const selectedChat = DUMMY_CHATS.find((c) => c.id === selectedChatId);
+  const selectedChat = chats.find((c) => c.id === selectedChatId);
+
   // const otherUser = selectedChat?.participants.find(
   //   (p) => p.id !== CURRENT_USER.id,
   // );
+
+  const otherUser = selectedChat?.participants.find((p) => p.id !== user.id);
 
   // // Dummy data stand-ins: replace with API results later
   // const searchResults = DUMMY_USERS.filter(
@@ -32,15 +39,14 @@ const Chat: FC = () => {
   //   setSearchQuery("");
   // };
 
+  const handleSelectUser = () => {
+    // todo: open or create chat
+  };
   useEffect(() => {
     const getChats = async () => {
       try {
-        const chats = await getMyChats();
-        const messages = await getChatMessages(
-          "45b83b15-2d98-4219-9c1d-c733d0dbef07",
-        );
-        console.log(chats);
-        console.log(messages.data);
+        const chatsResponse = await getMyChats();
+        setChats(chatsResponse.data);
       } catch (error) {
         console.error(error);
       }
@@ -48,15 +54,25 @@ const Chat: FC = () => {
     getChats();
   }, []);
 
+  useEffect(() => {
+    const fetchMessages = async (id: string) => {
+      const messagesResponse = await getChatMessages(id);
+      setMessages(messagesResponse.data);
+    };
+    fetchMessages(selectedChatId);
+  }, [selectedChatId]);
+
+  console.log(chats);
+
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-white">
-      {/* <ChatTopBar userName={CURRENT_USER.fullName} /> */}
+      <ChatTopBar userName={user.fullName} />
 
       <div className="flex min-h-0 flex-1">
         {/* Mobile: show the list OR the conversation. Desktop: both. */}
-        {/* <ChatSidebar
-          chats={DUMMY_CHATS}
-          currentUserId={CURRENT_USER.id}
+        <ChatSidebar
+          chats={chats}
+          currentUserId={user.id}
           selectedChatId={selectedChatId}
           onSelectChat={setSelectedChatId}
           searchQuery={searchQuery}
@@ -66,18 +82,18 @@ const Chat: FC = () => {
           className={`w-full md:w-1/3 md:max-w-sm ${
             selectedChat ? "hidden md:flex" : "flex"
           }`}
-        /> */}
+        />
 
-        {/* {selectedChat && otherUser ? (
+        {selectedChat && otherUser ? (
           <ChatWindow
             otherUser={otherUser}
             messages={messages}
-            currentUserId={CURRENT_USER.id}
+            currentUserId={user.id}
             onBack={() => setSelectedChatId(null)}
           />
         ) : (
           <EmptyChat className="hidden md:flex" />
-        )} */}
+        )}
       </div>
     </div>
   );
