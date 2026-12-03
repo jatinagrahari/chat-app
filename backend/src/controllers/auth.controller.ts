@@ -12,6 +12,11 @@ import { Prisma } from "../generated/prisma/client.js";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 
+const cookieOptions = {
+  httpOnly: true,
+  secure: true,
+};
+
 const generateToken = async (userId: string) => {
   try {
     const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
@@ -121,32 +126,23 @@ const loginUser = asyncHandler(async (req: Request, res: Response) => {
 
   const { refreshToken, accessToken } = tokens;
 
-  const options = {
-    httpOnly: true,
-    // secure: true, // use when the code in production
-    secure: false,
-  };
   const { password: _, ...safeUser } = existingUser;
 
   return res
     .status(200)
-    .cookie("accessToken", accessToken, options)
-    .cookie("refreshToken", refreshToken, options)
+    .cookie("accessToken", accessToken, cookieOptions)
+    .cookie("refreshToken", refreshToken, cookieOptions)
     .json(new ApiResponse(200, safeUser, `User Logged in Successfully`));
 });
 
 const logoutUser = asyncHandler(async (req: Request, res: Response) => {
   const refreshToken = req.cookies.refreshToken || req.body.refreshToken;
-  const options = {
-    httpOnly: true,
-    // secure: true, // use when the code in production
-    secure: false,
-  };
+
   if (!refreshToken) {
     return res
       .status(200)
-      .clearCookie("accessToken", options)
-      .clearCookie("refreshToken", options)
+      .clearCookie("accessToken", cookieOptions)
+      .clearCookie("refreshToken", cookieOptions)
       .json(new ApiResponse(200, {}, `Logged out successfully`));
   }
   const hashedToken = crypto
@@ -158,8 +154,8 @@ const logoutUser = asyncHandler(async (req: Request, res: Response) => {
 
   return res
     .status(200)
-    .clearCookie("accessToken", options)
-    .clearCookie("refreshToken", options)
+    .clearCookie("accessToken", cookieOptions)
+    .clearCookie("refreshToken", cookieOptions)
     .json(new ApiResponse(200, {}, `Logged out successfully`));
 });
 
@@ -167,17 +163,11 @@ const refreshAccessToken = asyncHandler(async (req: Request, res: Response) => {
   const incomingRefreshToken =
     req.cookies.refreshToken || req.body.refreshToken;
 
-  const options = {
-    httpOnly: true,
-    // secure: true, // use when the code in production
-    secure: false,
-  };
-
   if (!incomingRefreshToken) {
     return res
       .status(401)
-      .clearCookie("accessToken", options)
-      .clearCookie("refreshToken", options)
+      .clearCookie("accessToken", cookieOptions)
+      .clearCookie("refreshToken", cookieOptions)
       .json(new ApiResponse(401, {}, `refresh token missing Please Login`));
   }
 
@@ -217,8 +207,8 @@ const refreshAccessToken = asyncHandler(async (req: Request, res: Response) => {
 
   return res
     .status(200)
-    .cookie("accessToken", accessToken, options)
-    .cookie("refreshToken", refreshToken, options)
+    .cookie("accessToken", accessToken, cookieOptions)
+    .cookie("refreshToken", refreshToken, cookieOptions)
     .json(new ApiResponse(200, {}, `Access Token is refreshed`));
 });
 
